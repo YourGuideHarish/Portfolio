@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Harish — AI Product Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+/* ================================================================
+   DESIGN TOKENS
+================================================================ */
+:root {
+  --bg:           #F9F8F5;
+  --surface:      #FFFFFF;
+  --surface2:     #F2F0EC;
+  --border:       #E6E3DC;
+  --text:         #0C0C0B;
+  --text-2:       #2E2E2E;
+  --text-3:       #555555;
+  --accent:       #FF4500;
+  --accent-light: #FFF0EB;
+  --tag-bg:       #EDEBE6;
+  --tag-text:     #4A4845;
+  --radius:       14px;
+  --radius-sm:    8px;
+  --shadow:       0 2px 16px rgba(0,0,0,0.06);
+  --shadow-lg:    0 8px 40px rgba(0,0,0,0.10);
+  --transition:   0.22s cubic-bezier(.4,0,.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+
+h1,h2,h3,h4 { font-family: 'Syne', sans-serif; letter-spacing: -0.025em; }
+h1 { font-size: clamp(1.8rem, 4.5vw, 3.2rem); font-weight: 800; line-height: 1.1; }
+h2 { font-size: clamp(1.4rem, 2.8vw, 2rem); font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+p  { color: var(--text-2); font-weight: 300; }
+
+.container { max-width: 1080px; margin: 0 auto; padding: 0 1.75rem; }
+.section    { padding: 5rem 0; }
+.section-label {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--text-3); margin-bottom: 1rem;
+}
+.divider { height: 1px; background: var(--border); }
+
+/* ── NAV ── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(249,248,245,0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.75rem;
+}
+.nav-inner {
+  max-width: 1080px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 60px;
+}
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+.nav-logo span { color: var(--accent); }
+.nav-links { display: flex; align-items: center; gap: 2rem; }
+.nav-links a {
+  font-size: 0.85rem; font-weight: 400;
+  color: var(--text-2); transition: color var(--transition);
+}
+.nav-links a:hover { color: var(--text); }
+.nav-cta {
+  background: var(--text); color: #fff !important;
+  padding: 0.45rem 1.1rem; border-radius: 100px;
+  font-size: 0.82rem !important; font-weight: 500 !important;
+  transition: background var(--transition) !important;
+}
+.nav-cta:hover { background: var(--accent) !important; }
+
+/* ── HERO ── */
+.hero { padding: 5rem 0 4rem; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: var(--accent-light); border: 1px solid #FFCFBC;
+  border-radius: 100px; padding: 0.3rem 0.9rem;
+  font-size: 0.78rem; font-weight: 500; color: var(--accent);
+  margin-bottom: 1.5rem;
+}
+.hero-badge::before {
+  content: ''; width: 6px; height: 6px;
+  background: var(--accent); border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity:1; transform:scale(1); }
+  50%      { opacity:0.5; transform:scale(1.4); }
+}
+.hero h1 { margin-bottom: 1rem; max-width: 1200px; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero-sub {
+  font-size: 1rem; color: var(--text-2); font-weight: 300;
+  max-width: 500px; margin-bottom: 2rem; line-height: 1.7;
+}
+.hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.65rem 1.3rem; border-radius: 100px;
+  font-size: 0.88rem; font-weight: 500;
+  transition: all var(--transition); cursor: pointer;
+}
+.btn-primary { background: var(--text); color: #fff; }
+.btn-primary:hover { background: var(--accent); transform: translateY(-1px); }
+.btn-secondary {
+  background: transparent; color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { border-color: var(--text); transform: translateY(-1px); }
+.hero-stats {
+  display: flex; gap: 2.5rem; margin-top: 3.5rem;
+  padding-top: 2rem; border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.8rem; font-weight: 800;
+  line-height: 1;
+}
+.stat-label { font-size: 0.78rem; color: var(--text-3); margin-top: 0.2rem; }
+
+/* ── ACCORDION FOLDERS ── */
+.folders-wrap { display: flex; flex-direction: column; gap: 0.75rem; }
+
+/* Top-level folder */
+.folder {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.folder-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.3rem 1.6rem;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition);
+}
+.folder-header:hover { background: var(--surface2); }
+.folder-header-left { display: flex; align-items: center; gap: 0.75rem; }
+.folder-icon { font-size: 1.1rem; }
+.folder-name {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700; font-size: 1rem;
+}
+.folder-meta {
+  font-size: 0.75rem; color: var(--text-3); margin-left: 0.5rem;
+  font-weight: 400; font-family: 'DM Sans', sans-serif;
+}
+.folder-chevron {
+  font-size: 0.85rem; color: var(--text-3);
+  transition: transform 0.25s ease;
+}
+.folder.open > .folder-header .folder-chevron { transform: rotate(90deg); }
+
+.folder-body {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.38s cubic-bezier(0.4,0,0.2,1);
+  border-top: 0px solid var(--border);
+}
+.folder.open > .folder-body {
+  max-height: 2000px;
+  border-top: 1px solid var(--border);
+}
+
+.folder-content { padding: 1.2rem 1.6rem 1.6rem; }
+
+/* Sub-folders */
+.subfolder {
+  margin-bottom: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg);
+}
+.subfolder-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.9rem 1.2rem;
+  cursor: pointer; user-select: none;
+  transition: background var(--transition);
+}
+.subfolder-header:hover { background: var(--surface2); }
+.subfolder-header-left { display: flex; align-items: center; gap: 0.6rem; }
+.subfolder-icon { font-size: 0.95rem; }
+.subfolder-name {
+  font-family: 'Syne', sans-serif;
+  font-weight: 600; font-size: 0.88rem;
+  color: var(--text-2);
+}
+.subfolder-meta { font-size: 0.72rem; color: var(--text-3); margin-left: 0.4rem; }
+.subfolder-chevron {
+  font-size: 0.75rem; color: var(--text-3);
+  transition: transform 0.25s ease;
+}
+.subfolder.open > .subfolder-header .subfolder-chevron { transform: rotate(90deg); }
+
+.subfolder-body {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.32s cubic-bezier(0.4,0,0.2,1);
+  border-top: 0px solid var(--border);
+}
+.subfolder.open > .subfolder-body {
+  max-height: 2000px;
+  border-top: 1px solid var(--border);
+}
+.subfolder-content {
+  padding: 1rem 1.2rem 1.2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.9rem;
+}
+
+/* Project cards */
+.project-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1.3rem;
+  display: flex; flex-direction: column; gap: 0.7rem;
+  transition: box-shadow var(--transition), transform var(--transition);
+  cursor: pointer; position: relative; overflow: hidden;
+}
+.project-card::before {
+  content: ''; position: absolute; top:0; left:0;
+  width: 0; height: 3px; background: var(--accent);
+  transition: width 0.3s ease;
+}
+.project-card:hover::before { width: 100%; }
+.project-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+.project-card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.project-emoji { font-size: 1.5rem; line-height: 1; }
+.project-status {
+  font-size: 0.65rem; font-weight: 600; letter-spacing: 0.07em;
+  text-transform: uppercase; padding: 0.18rem 0.5rem;
+  border-radius: 100px; background: #E8F5E9; color: #2E7D32;
+}
+.project-status.wip { background: #FFF8E1; color: #F57F17; }
+.project-card h3 { font-size: 0.95rem; }
+.project-card p  { font-size: 0.82rem; flex: 1; line-height: 1.55; }
+.tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.tag {
+  background: var(--tag-bg); color: var(--tag-text);
+  font-size: 0.68rem; font-weight: 500;
+  padding: 0.2rem 0.55rem; border-radius: 100px;
+}
+.project-link {
+  font-size: 0.78rem; font-weight: 500; color: var(--accent);
+  display: flex; align-items: center; gap: 0.3rem;
+  padding-top: 0.6rem; border-top: 1px solid var(--border);
+  transition: gap var(--transition);
+}
+.project-card:hover .project-link { gap: 0.55rem; }
+
+/* ── CASE STUDIES ── */
+.case-placeholder {
+  background: var(--surface); border: 1px dashed var(--border);
+  border-radius: var(--radius); padding: 2.5rem 2rem;
+  text-align: center;
+}
+.case-placeholder p { font-size: 0.9rem; }
+
+/* ── ABOUT ── */
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+.about-text h2 { margin-bottom: 1rem; }
+.about-text p  { font-size: 0.95rem; line-height: 1.8; margin-bottom: 0.9rem; }
+.about-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.2rem; }
+.pill {
+  background: var(--surface2); border: 1px solid var(--border);
+  padding: 0.3rem 0.85rem; border-radius: 100px;
+  font-size: 0.78rem; font-weight: 400; color: var(--text-2);
+}
+.about-sidebar { display: flex; flex-direction: column; gap: 1rem; }
+.info-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.4rem;
+}
+.info-card-label {
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--text-3); margin-bottom: 0.8rem;
+}
+.info-card a {
+  display: flex; align-items: center; gap: 0.6rem;
+  font-size: 0.88rem; color: var(--text-2); font-weight: 400;
+  padding: 0.45rem 0; border-bottom: 1px solid var(--border);
+  transition: color var(--transition);
+}
+.info-card a:last-child { border-bottom: none; }
+.info-card a:hover { color: var(--accent); }
+
+/* ── CONTACT ── */
+.contact-wrap {
+  background: var(--text); border-radius: 20px;
+  padding: 3.5rem; text-align: center;
+}
+.contact-wrap h2 { color: #fff; margin-bottom: 0.65rem; }
+.contact-wrap p  { color: rgba(255,255,255,0.5); margin-bottom: 1.8rem; font-size: 0.95rem; }
+.contact-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.btn-white { background: #fff; color: var(--text); }
+.btn-white:hover { background: var(--accent); color: #fff; }
+.btn-outline-white {
+  background: transparent; color: #fff;
+  border: 1px solid rgba(255,255,255,0.25);
+}
+.btn-outline-white:hover { border-color: #fff; }
+
+/* ── FOOTER ── */
+footer {
+  padding: 2rem 1.75rem; border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  max-width: 1080px; margin: 0 auto;
+  font-size: 0.78rem; color: var(--text-3); flex-wrap: wrap; gap: 1rem;
+}
+
+/* ── SCROLL REVEAL ── */
+.reveal {
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .hero-stats { gap: 1.8rem; }
+  .contact-wrap { padding: 2.2rem 1.4rem; }
+  footer { flex-direction: column; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- ================================================================
+  ✏️  EDIT YOUR ENTIRE PORTFOLIO HERE — one CONFIG block
+  ================================================================
+
+  FOLDER STRUCTURE:
+  Each top-level item in `projects` is a FOLDER.
+  Each folder has `children` which can be:
+    - A PROJECT (has a `link` field)
+    - A SUBFOLDER (has a `children` field, no `link`)
+  You can nest as deep as you want.
+
+  STATUS options: "Live" | "WIP" | "Beta" | "Archived"
+================================================================ -->
+<script>
+const CONFIG = {
+
+  // ── Identity ─────────────────────────────────────────────────
+  name:     "Harish",
+  role:     "AI Product Builder",
+  tagline:  "Building <em>real-world AI products</em> that solve problems in education, careers &amp; skills.",
+  subline:  "AI Product Manager · Indie Builder · Shipping in public",
+  status:   "Open to collaborate",
+  location: "India 🇮🇳",
+  about:    "I'm an AI Product Manager obsessed with solving real problems — in education, career, and skills. I don't just ideate; I ship. Every product you see here started as a gap I noticed and became something people can actually use.",
+  about2:   "Currently building in public and exploring the next frontier of human-AI interaction. Always open to interesting conversations with founders, recruiters, and fellow builders.",
+  skills:   ["AI Product Management", "Prompt Engineering", "User Research", "Rapid Prototyping", "Claude / GPT APIs", "Product Strategy", "EdTech", "Career Tech"],
+
+  // ── Stats ────────────────────────────────────────────────────
+  stats: [
+    { num: "5+",   label: "Products Shipped" },
+    {
+  num: "20K+",
+  label: "Instagram Audience",
+  link: "https://www.instagram.com/your_guide_harish/"
+  },
+    { num: "100%", label: "Built in Public" },
+  ],
+
+  // ── Socials ──────────────────────────────────────────────────
+  email:    "harish99.official@gmail.com",
+  linkedin: "https://www.linkedin.com/in/harish-jaiswal/",
+  instagram:  "https://www.instagram.com/your_guide_harish/",
+  resume:   "https://drive.google.com/file/d/1UhPVbcczruHPOVxRqAQZ7XG144u318ky/view?usp=drive_link",
+
+  // ── PROJECT FOLDERS ──────────────────────────────────────────
+  // Structure: Folder > Subfolder (optional) > Project
+  // A node with `children` = folder/subfolder
+  // A node with `link`     = project card
+  // Nest as deep as you like.
+  // ─────────────────────────────────────────────────────────────
+  projects: [
+    {
+      icon: "🧑‍💻",
+      name: "Personal Projects",
+      description: "Things I built for myself — to learn, experiment, and ship.",
+      children: [
+        {
+          icon: "🤖",
+          name: "Custom GPTs",
+          description: "AI tools built on ChatGPT's custom GPT platform.",
+          children: [
+            {
+              emoji:       "📄",
+              name:        "AI Resume Builder",
+              description: "Asks simple questions and auto-generates a professional resume — exportable as PDF or Word.",
+              tags:        ["Career", "Resume", "AI Generator"],
+              link:        "https://chatgpt.com/g/g-6a080b44b36081918e6d887a53a6b6a3-ai-resume-builder",
+              status:      "Live",
+            },
+            {
+              emoji:       "💼",
+              name:        "Interview Prep Coach",
+              description: "AI mock interview tool for students and freshers — real questions, instant feedback, real confidence.",
+              tags:        ["Career", "Custom GPT", "Interview Prep"],
+              link:        "https://chatgpt.com/g/g-69db6512aa08819190bad7c88bbc83e5-prepai-interview-coach-by-harish",
+              status:      "Live",
+            },
+            {
+              emoji:       "📊",
+              name:        "Excel Practice Coach",
+              description: "Learn real-world Excel skills through guided scenarios and hands-on exercises.",
+              tags:        ["Skills", "Custom GPT", "Excel"],
+              link:        "https://chatgpt.com/g/g-69ddf7f9d1888191b3baf43822324bf8-excel-practice-by-harish",
+              status:      "Live",
+            },
+          ],
+        },
+        {
+          icon: "✨",
+          name: "AI Products",
+          description: "Standalone AI-powered products I've designed and shipped.",
+          children: [
+            {
+              emoji:       "🌈",
+              name:        "AI Vibe App",
+              description: "AI-powered product focused on solving real-world workflow and productivity problems.",
+              tags:        ["Productivity", "AI", "Workflow"],
+              link:        "ADD_LINK_HERE",
+              status:      "WIP",
+            },
+          ],
+        },
+        {
+          icon: "🚀",
+          name: "Netlify Tools",
+          description: "Quick-ship tools hosted on Netlify.",
+          children: [
+            {
+              emoji:       "🎓",
+              name:        "Stream Finder",
+              description: "Helps Class 10 students choose the right stream based on interests, strengths, and future goals.",
+              tags:        ["Education", "Custom GPT", "Career Guidance"],
+              link:        "https://streamadvisor-harish.netlify.app/",
+              status:      "Live",
+            },
+            {
+              emoji:       "📊",
+              name:        "Resume Tailor",
+              description: "Tailor your resume to specific job applications with AI-powered suggestions.",
+              tags:        ["Career", "Resume", "AI"],
+              link:        "https://resumebuilderbyharish.netlify.app/",
+              status:      "Live",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      icon: "🤝",
+      name: "Client Products",
+      description: "Products built for clients and external collaborators.",
+      children: [
+        {
+            emoji:       "📈",
+            name:        "AI Marketplace for Google Ads Partners",
+            description: "Worked as a Business Analyst / Associate Product Owner on a centralized enablement platform designed to improve Google Ads partner performance through analytics-driven insights, optimization recommendations, skilling solutions, and workflow accelerators across Search and YouTube ecosystems.",
+            tags:        ["Product Management", "Google Ads", "Analytics", "AI Solutions"],
+            link:        "https://partnerenablementmarketplace.google",
+            status:      "Live",
+            },
+      ],
+    },
+  ],
+
+  // ── Case Studies ─────────────────────────────────────────────
+  caseStudies: [
+    // Uncomment to add:
+    // { name: "Why I built Stream Finder", link: "#", summary: "The insight behind the product." },
+  ],
+};
+</script>
+
+<!-- =================== NAV =================== -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo" id="nav-logo"></div>
+    <div class="nav-links">
+      <a href="#projects">Projects</a>
+      <a href="#thinking">Thinking</a>
+      <a href="#about">About</a>
+      <a href="#contact" class="nav-cta">Say hello →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- =================== HERO =================== -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge" id="hero-badge"></div>
+    <h1 id="hero-h1"></h1>
+    <p class="hero-sub" id="hero-sub"></p>
+    <div class="hero-actions">
+      <a href="#projects" class="btn btn-primary">View my work →</a>
+      <a id="hero-resume" class="btn btn-secondary" target="_blank">Download Resume ↗</a>
+    </div>
+    <div class="hero-stats" id="hero-stats"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- =================== PROJECTS (ACCORDION) =================== -->
+<section class="section" id="projects">
+  <div class="container">
+    <p class="section-label">Projects</p>
+    <h2 style="margin-bottom:0.4rem;">Everything I've built</h2>
+    <p style="margin-bottom:2rem;font-size:0.9rem;">Organised by category. Click to explore.</p>
+    <div class="folders-wrap" id="folders-wrap"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- =================== THINKING =================== -->
+<section class="section" id="thinking">
+  <div class="container reveal">
+    <p class="section-label">Product Thinking · Case Studies</p>
+    <h2 style="margin-bottom:0.4rem;">Behind the builds</h2>
+    <p style="margin-bottom:1.8rem;font-size:0.9rem;">How I think about problems, users, and decisions.</p>
+    <div id="case-studies-wrap"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- =================== ABOUT =================== -->
+<section class="section" id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p class="section-label">About Me</p>
+        <h2 style="margin-bottom:1rem;">Builder. Thinker. Shipper.</h2>
+        <p id="about-p1"></p>
+        <p id="about-p2"></p>
+        <div class="about-pills" id="skills-pills"></div>
+      </div>
+      <div class="about-sidebar reveal">
+        <div class="info-card">
+          <div class="info-card-label">Connect</div>
+          <div id="connect-links"></div>
+        </div>
+        <div class="info-card" style="background:var(--accent-light);border-color:#FFCFBC;">
+          <div class="info-card-label" style="color:var(--accent);">Currently</div>
+          <p style="font-size:0.88rem;color:var(--accent);font-weight:500;" id="current-status"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- =================== CONTACT =================== -->
+<section class="section" id="contact">
+  <div class="container">
+    <div class="contact-wrap reveal">
+      <h2>Let's build something real.</h2>
+      <p>Open to collaborations, feedback, consulting, or just a good conversation.</p>
+      <div class="contact-actions">
+        <a id="contact-email" class="btn btn-white">Send an email →</a>
+        <a id="contact-linkedin" class="btn btn-outline-white" target="_blank">LinkedIn ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== FOOTER =================== -->
+<footer>
+  <span id="footer-name"></span>
+  <span>Built by Harish · No templates, no drag-drop · Just code.</span>
+</footer>
+
+<!-- =================== ENGINE =================== -->
+<script>
+(function () {
+  const C = CONFIG;
+
+  /* ── helpers ── */
+  function countProjects(node) {
+    if (node.link !== undefined) return 1;
+    if (!node.children) return 0;
+    return node.children.reduce((acc, c) => acc + countProjects(c), 0);
+  }
+
+  function makeTag(t)   { return `<span class="tag">${t}</span>`; }
+  function makeTags(arr){ return arr.map(makeTag).join(''); }
+
+  /* ── project card ── */
+  function projectCard(p) {
+    const isWip = p.status === 'WIP';
+    const div = document.createElement('a');
+    div.href = p.link || '#';
+    div.target = '_blank';
+    div.className = 'project-card reveal';
+    div.innerHTML = `
+      <div class="project-card-top">
+        <div class="project-emoji">${p.emoji || '📦'}</div>
+        <span class="project-status ${isWip ? 'wip' : ''}">${p.status || 'Live'}</span>
+      </div>
+      <h3>${p.name}</h3>
+      <p>${p.description}</p>
+      <div class="tags">${makeTags(p.tags || [])}</div>
+      <div class="project-link">View project →</div>
+    `;
+    return div;
+  }
+
+  /* ── subfolder (2nd level and deeper) ── */
+  function makeSubfolder(node, depth) {
+    depth = depth || 0;
+    if (!node.children) return projectCard(node);
+
+    const count = node.children.reduce((a, c) => a + countProjects(c), 0);
+    const wrap  = document.createElement('div');
+    wrap.className = 'subfolder open';
+
+    wrap.innerHTML = `
+      <div class="subfolder-header">
+        <div class="subfolder-header-left">
+          <span class="subfolder-icon">${node.icon || '📁'}</span>
+          <span class="subfolder-name">${node.name}</span>
+          <span class="subfolder-meta">${count} project${count !== 1 ? 's' : ''}</span>
+        </div>
+      </div>
+      <div class="subfolder-body">
+        <div class="subfolder-content"></div>
+      </div>
+    `;
+
+    const content = wrap.querySelector('.subfolder-content');
+    node.children.forEach(child => content.appendChild(makeSubfolder(child, depth + 1)));
+
+    wrap.querySelector('.subfolder-header').addEventListener('click', () => {
+      wrap.classList.toggle('open');
+    });
+
+    return wrap;
+  }
+
+  /* ── top-level folder ── */
+  function makeFolder(node) {
+    const count = countProjects(node);
+    const folder = document.createElement('div');
+    folder.className = 'folder open';
+
+    const isEmpty = !node.children || node.children.length === 0;
+
+    folder.innerHTML = `
+      <div class="folder-header">
+        <div class="folder-header-left">
+          <span class="folder-icon">${node.icon || '📂'}</span>
+          <span class="folder-name">${node.name}</span>
+          <span class="folder-meta">${isEmpty ? 'Coming soon' : count + ' project' + (count !== 1 ? 's' : '')}</span>
+        </div>
+      </div>
+      <div class="folder-body">
+        <div class="folder-content"></div>
+      </div>
+    `;
+
+    if (!isEmpty) {
+      const content = folder.querySelector('.folder-content');
+      node.children.forEach(child => {
+        if (child.children) {
+          content.appendChild(makeSubfolder(child));
+        } else {
+          // direct project at top-level folder — wrap in a small grid
+          const grid = document.createElement('div');
+          grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0.9rem;';
+          grid.appendChild(projectCard(child));
+          content.appendChild(grid);
+        }
+      });
+    } else {
+      const content = folder.querySelector('.folder-content');
+      content.innerHTML = `<p style="font-size:0.85rem;color:var(--text-3);padding:0.5rem 0;">No projects yet — coming soon.</p>`;
+    }
+
+    return folder;
+  }
+
+  /* ── Build folders ── */
+  const fw = document.getElementById('folders-wrap');
+  C.projects.forEach(f => fw.appendChild(makeFolder(f)));
+
+  /* ── Nav logo ── */
+  document.getElementById('nav-logo').innerHTML =
+    `<span>${C.name[0]}</span>${C.name.slice(1)}.`;
+
+  /* ── Hero ── */
+  document.getElementById('hero-badge').textContent = '⚡ ' + C.status;
+  document.getElementById('hero-h1').innerHTML = C.tagline;
+  document.getElementById('hero-sub').textContent = C.subline + ' · ' + C.location;
+  document.getElementById('hero-resume').href = C.resume;
+
+  const statsEl = document.getElementById('hero-stats');
+
+C.stats.forEach(s => {
+
+  let statContent = `
+    <div>
+      <div class="stat-num">${s.num}</div>
+      <div class="stat-label">${s.label}</div>
+    </div>
+  `;
+
+  if (s.link) {
+    statContent = `
+      <a href="${s.link}" target="_blank" style="text-decoration:none;color:inherit;">
+        <div>
+          <div class="stat-num">${s.num}</div>
+          <div class="stat-label">${s.label}</div>
+        </div>
+      </a>
+    `;
+  }
+
+  statsEl.innerHTML += statContent;
+});
+
+  /* ── Case Studies ── */
+  const cw = document.getElementById('case-studies-wrap');
+  if (C.caseStudies && C.caseStudies.length) {
+    const g = document.createElement('div');
+    g.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;';
+    C.caseStudies.forEach(cs => {
+      g.innerHTML += `<a href="${cs.link}" class="project-card reveal"><h3>📝 ${cs.name}</h3><p>${cs.summary}</p><div class="project-link">Read →</div></a>`;
+    });
+    cw.appendChild(g);
+  } else {
+    cw.innerHTML = `<div class="case-placeholder"><p>✍️ &nbsp; Case studies coming soon — currently building in public.</p></div>`;
+  }
+
+  /* ── About ── */
+  document.getElementById('about-p1').textContent = C.about;
+  document.getElementById('about-p2').textContent = C.about2;
+  document.getElementById('current-status').textContent = C.status + ' · ' + C.location;
+  const pills = document.getElementById('skills-pills');
+  C.skills.forEach(s => { pills.innerHTML += `<span class="pill">${s}</span>`; });
+
+  /* ── Connect ── */
+  const cl = document.getElementById('connect-links');
+  [
+    { label: '📧 Email',      href: `mailto:${C.email}`,   show: C.email && !C.email.includes('ADD') },
+    { label: '💼 LinkedIn',   href: C.linkedin,             show: C.linkedin && !C.linkedin.includes('ADD') },
+    { label: '🐦 Instagram',  href: C.instagram,            show: C.instagram && !C.instagram.includes('ADD') },
+    { label: '📄 Resume',     href: C.resume,               show: C.resume && !C.resume.includes('ADD') },
+  ].filter(s => s.show).forEach(s => {
+    cl.innerHTML += `<a href="${s.href}" target="_blank">${s.label}<span style="margin-left:auto;color:var(--text-3)">↗</span></a>`;
+  });
+  if (!cl.innerHTML) cl.innerHTML = `<p style="font-size:0.82rem;color:var(--text-3);padding:0.5rem 0;">Links coming soon.</p>`;
+
+  /* ── Contact ── */
+  document.getElementById('contact-email').href = `mailto:${C.email}`;
+  document.getElementById('contact-linkedin').href = C.linkedin;
+
+  /* ── Footer ── */
+  document.getElementById('footer-name').textContent = `© ${new Date().getFullYear()} ${C.name}`;
+
+  /* ── Scroll Reveal ── */
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.07 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+})();
+</script>
+</body>
+</html>
