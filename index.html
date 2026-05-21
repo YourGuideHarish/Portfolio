@@ -180,7 +180,7 @@ nav {
   border-top: 0px solid var(--border);
 }
 .folder.open > .folder-body {
-  max-height: 2000px;
+  max-height: none;
   border-top: 1px solid var(--border);
 }
 
@@ -221,7 +221,7 @@ nav {
   border-top: 0px solid var(--border);
 }
 .subfolder.open > .subfolder-body {
-  max-height: 2000px;
+  max-height: none;
   border-top: 1px solid var(--border);
 }
 .subfolder-content {
@@ -229,6 +229,7 @@ nav {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 0.9rem;
+  overflow: visible;
 }
 
 /* Project cards */
@@ -346,6 +347,10 @@ footer {
   .hero-stats { gap: 1.8rem; }
   .contact-wrap { padding: 2.2rem 1.4rem; }
   footer { flex-direction: column; text-align: center; }
+
+  .subfolder-content {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
 </head>
